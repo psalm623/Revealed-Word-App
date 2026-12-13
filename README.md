@@ -51,14 +51,28 @@ Setup:
 
 Notes: iOS simulators can't receive push notifications, so test on a real phone or the Android emulator (it needs Google Play services). Expo Go supports push notifications on SDK 52 only; later SDKs need a development build (`eas build --profile development`). For store builds, follow Expo's push credentials guide (FCM for Android, APNs for iOS).
 
-## Building for the App Store and Play Store
+## Building the Android app (EAS)
+For now there's a single build profile, `preview`. It makes an `.apk` you can install directly on Android phones for testers and church members while corrections are still being made. A Play Store (`production`) profile can be added once the app is ready to launch.
+
 ```bash
-npm i -g eas-cli
-eas build:configure
-eas build --platform all
-eas submit
+npx eas-cli@latest login                                   # once
+npx eas-cli@latest build -p android --profile preview      # shareable APK
 ```
-Bundle IDs are set in `app.json` (`ng.revealedword.app`). Change them if you need to.
+On the first build, answer **Yes** when asked to generate an Android keystore. EAS stores it for you, and every future update must be signed with the same key.
+
+Builds run on Expo's servers. The free plan has a queue and a monthly limit. When a build finishes you get a link and a QR code to download it.
+
+The Supabase URL and anon key are set in `eas.json`, because `.env` isn't uploaded. Both are public values. Never put the `service_role` key there.
+
+**Push notifications in real builds.** Expo Go handles push for you, but a built app needs Firebase Cloud Messaging:
+1. Create a Firebase project and add an Android app with the package name `ng.revealedword.app`.
+2. Download `google-services.json` into the project root, and add `"googleServicesFile": "./google-services.json"` under `expo.android` in `app.json`.
+3. In Firebase, go to Project settings → Service accounts → Generate new private key. Then run `npx eas-cli@latest credentials`, choose Android → production → Google Service Account → FCM V1, and upload the key.
+
+**Play Store submission.** You need a Google Play developer account, which costs a one-time $25. To let `eas submit` upload builds for you, create a Google service account key with Play Console access.
+
+## Building for iOS
+Run `npx eas-cli@latest build -p ios --profile production`. You need an Apple Developer account ($99/year). EAS creates the certificates and the push key for you.
 
 ## Project layout
 ```

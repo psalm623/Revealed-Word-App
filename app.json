@@ -2,6 +2,7 @@
   "expo": {
     "name": "Revealed Word",
     "slug": "sam",
+    "owner": "psalm623s-team",
     "scheme": "revealedword",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -46,6 +47,7 @@
       "eas": {
         "projectId": "78aa6978-c799-4fd2-8b7a-e7f894a99684"
       }
-    }
+    },
+    "newArchEnabled": true
   }
 }
