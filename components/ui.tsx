@@ -121,6 +121,18 @@ export const Empty = ({ text }: { text: string }) => (
   </View>
 );
 
+/** Calendar-style date chip: weekday, big day number, month. */
+export function DateBadge({ date, highlight }: { date: string; highlight?: boolean }) {
+  const d = new Date(date.length === 10 ? date + 'T00:00:00' : date);
+  return (
+    <LinearGradient colors={highlight ? gradients.gold : gradients.navy} style={s.dateBadge}>
+      <Text style={[s.dateDow, highlight && { color: colors.navyDeep }]}>{d.toLocaleDateString(undefined, { weekday: 'short' }).toUpperCase()}</Text>
+      <Text style={[s.dateDay, highlight && { color: colors.navyDeep }]}>{d.getDate()}</Text>
+      <Text style={[s.dateMon, highlight && { color: colors.navyDeep }]}>{d.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</Text>
+    </LinearGradient>
+  );
+}
+
 export const Divider = () => <View style={{ height: 1, backgroundColor: colors.border, marginVertical: spacing.md }} />;
 
 const s = StyleSheet.create({
@@ -145,5 +157,9 @@ const s = StyleSheet.create({
     paddingHorizontal: 14, paddingVertical: 13, fontSize: 16, color: colors.text,
   },
   inputFocused: { borderColor: colors.gold, backgroundColor: '#FFFDF6' },
+  dateBadge: { width: 58, borderRadius: 14, paddingVertical: 8, alignItems: 'center' },
+  dateDow: { color: colors.gold, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
+  dateDay: { color: colors.white, fontSize: 22, fontWeight: '800', lineHeight: 26 },
+  dateMon: { color: colors.goldLight, fontSize: 10, fontWeight: '700', letterSpacing: 1 },
   chip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.border },
 });

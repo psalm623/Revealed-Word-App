@@ -41,8 +41,11 @@ export default function Home() {
       </LinearGradient>
 
       <View style={styles.quickRow}>
+        <Quick icon="heart" label="Give" onPress={() => router.push('/give')} />
+        <Quick icon="library" label="Ebooks" onPress={() => router.push('/store')} />
         <Quick icon="checkmark-done" label="Attendance" onPress={() => router.push('/attendance')} />
         <Quick icon="hand-left" label="Prayer" onPress={() => router.push('/prayer')} />
+        <Quick icon="school" label="Sunday Study" onPress={() => router.push('/study')} />
         <Quick icon="calendar" label="Events" onPress={() => router.push('/announcements')} />
       </View>
 
@@ -108,8 +111,8 @@ const styles = StyleSheet.create({
   greet: { color: '#C9D3E3', fontSize: 15, marginTop: 6 },
   name: { color: colors.white, fontSize: 26, fontWeight: '800' },
   verse: { color: colors.goldLight, fontSize: 12, fontStyle: 'italic', marginTop: 10, marginRight: 8, lineHeight: 17, opacity: 0.9 },
-  quickRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
-  quick: { flex: 1, backgroundColor: colors.white, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...shadow, shadowOpacity: 0.06 },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm, marginBottom: spacing.md },
+  quick: { width: '31.5%', backgroundColor: colors.white, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...shadow, shadowOpacity: 0.06 },
   quickIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   quickText: { color: colors.navy, marginTop: 8, fontWeight: '700', fontSize: 13 },
   devo: { borderRadius: radius.md, padding: spacing.lg, marginBottom: spacing.md, ...shadow },

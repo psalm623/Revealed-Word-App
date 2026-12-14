@@ -35,6 +35,8 @@ export default function More() {
   return (
     <Screen>
       <Card>
+        <Row icon="heart" label="Give" href="/give" />
+        <Row icon="library" label="Ebook Store" href="/store" />
         <Row icon="checkmark-done-circle" label="Mark Attendance" href="/attendance" />
         <Row icon="hand-left" label="Prayer Requests" href="/prayer" />
         <Row icon="megaphone" label="Announcements & Events" href="/announcements" />

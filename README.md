@@ -6,16 +6,21 @@ The mobile app for Revealed Word of God Global Ministry. It runs on iOS and Andr
 **Members:**
 - **Home:** greeting, today's devotional, latest sermon, recent announcements, shortcuts
 - **Daily Devotional:** scripture, message, prayer and confession. Members can mark one as read (the app counts reads) and share it.
-- **Sunday Bible Study:** weekly outline with memory verse, Bible reading, introduction, numbered points with scriptures, discussion questions and conclusion
+- **Sunday Scriptural Study:** weekly outline with memory verse, Bible reading, introduction, numbered points with scriptures, discussion questions and conclusion
 - **Sermons:** audio player (keeps playing in the background or with the phone on silent, skip ±15s/30s) and video player, with search and audio/video filters
 - **Attendance:** check in to an open service, optionally with a code announced in church. Shows your monthly and all-time totals and your history.
 - **Prayer Requests:** private to the member and church leadership, with an option to stay anonymous and a status (open, prayed, answered)
+- **Give:** the ministry's bank accounts for tithes, offerings and projects, with tap-to-copy account numbers
+- **Ebook Store:** free and paid ebooks. To buy one, a member transfers to the ebook account and uploads a screenshot or receipt as proof. The book unlocks once an admin approves it.
 - **Announcements & Events**
 - **Profile:** edit your details and sign out
 
 **Admins** (More → Admin Dashboard):
 - Write, edit, delete and **schedule** devotionals. A devotional with a future date stays hidden until that day.
-- Build Sunday study outlines (add as many points and questions as you need)
+- Build Sunday Scriptural Study outlines (add as many points and questions as you need)
+- **Bulk upload** devotionals or Sunday Scriptural Study outlines for 1, 3, 6 or 12 months: download a CSV template with the dates filled in, complete it in Excel or Google Sheets, upload it, check the preview (missing dates and errors are listed), then publish
+- Manage ebooks (PDF or EPUB, optional cover, price or free), and approve or reject proofs of transfer
+- Manage bank accounts for giving and for ebook payments
 - Upload sermon audio or video files (sent straight from the file to storage), or paste a direct media link
 - Post announcements
 - Open or close check-in for a service, set a check-in code, see who attended, and export the list
@@ -31,7 +36,8 @@ The mobile app for Revealed Word of God Global Ministry. It runs on iOS and Andr
    npm install
    npx expo start        # scan the QR code with Expo Go, or press i / a
    ```
-6. Sign up in the app, then make yourself an admin by running this in the SQL Editor:
+6. Run `supabase/giving_store.sql` in the SQL Editor. It adds giving, the ebook store and bulk upload.
+7. Sign up in the app, then make yourself an admin by running this in the SQL Editor:
    ```sql
    update public.profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');
@@ -77,7 +83,7 @@ Run `npx eas-cli@latest build -p ios --profile production`. You need an Apple De
 ## Project layout
 ```
 app/(auth)/      sign in / sign up
-app/(tabs)/      Home, Devotional, Bible Study, Sermons, More
+app/(tabs)/      Home, Devotional, Sunday Scriptural Study, Sermons, More
 app/admin/       admin editors (also protected by database rules)
 app/*.tsx        attendance, prayer, announcements, detail screens
 lib/             supabase client, auth context, theme (logo colours)

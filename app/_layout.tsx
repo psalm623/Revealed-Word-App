@@ -39,14 +39,20 @@ function Gate() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="devotional/[id]" options={{ title: 'Devotional' }} />
-      <Stack.Screen name="study/[id]" options={{ title: 'Bible Study' }} />
+      <Stack.Screen name="study/[id]" options={{ title: 'Sunday Scriptural Study' }} />
       <Stack.Screen name="sermon/[id]" options={{ title: 'Sermon' }} />
       <Stack.Screen name="attendance" options={{ title: 'Mark Attendance' }} />
       <Stack.Screen name="prayer" options={{ title: 'Prayer Requests' }} />
       <Stack.Screen name="announcements" options={{ title: 'Announcements & Events' }} />
       <Stack.Screen name="admin/index" options={{ title: 'Admin Dashboard' }} />
       <Stack.Screen name="admin/devotional" options={{ title: 'Devotional Editor' }} />
-      <Stack.Screen name="admin/study" options={{ title: 'Study Outline Editor' }} />
+      <Stack.Screen name="admin/study" options={{ title: 'Sunday Scriptural Study' }} />
+      <Stack.Screen name="admin/bulk" options={{ title: 'Bulk Upload' }} />
+      <Stack.Screen name="admin/giving" options={{ title: 'Bank Accounts' }} />
+      <Stack.Screen name="admin/book-payments" options={{ title: 'Ebook Payments' }} />
+      <Stack.Screen name="admin/ebooks" options={{ title: 'Ebook Store' }} />
+      <Stack.Screen name="give" options={{ title: 'Give' }} />
+      <Stack.Screen name="store" options={{ title: 'Ebook Store' }} />
       <Stack.Screen name="admin/sermon" options={{ title: 'Upload Sermon' }} />
       <Stack.Screen name="admin/announcement" options={{ title: 'New Announcement' }} />
       <Stack.Screen name="admin/services" options={{ title: 'Services & Attendance' }} />

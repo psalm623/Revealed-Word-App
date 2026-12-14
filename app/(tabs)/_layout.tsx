@@ -24,7 +24,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home', headerTitle: 'Revealed Word', tabBarIcon: icon('home') }} />
       <Tabs.Screen name="devotionals" options={{ title: 'Devotional', tabBarIcon: icon('book') }} />
-      <Tabs.Screen name="study" options={{ title: 'Bible Study', tabBarIcon: icon('school') }} />
+      <Tabs.Screen name="study" options={{ title: 'Sunday Study', headerTitle: 'Sunday Scriptural Study', tabBarIcon: icon('school') }} />
       <Tabs.Screen name="sermons" options={{ title: 'Sermons', tabBarIcon: icon('play-circle') }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('menu') }} />
     </Tabs>
