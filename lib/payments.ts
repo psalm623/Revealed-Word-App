@@ -8,5 +8,8 @@ export type BankAccount = {
   account_number: string; note: string | null; sort: number;
 };
 
-export const loadAccounts = async (kind: 'giving' | 'books') =>
-  ((await supabase.from('giving_accounts').select('*').eq('kind', kind).order('sort')).data ?? []) as BankAccount[];
+export async function loadAccounts(kind: 'giving' | 'books') {
+  const { data, error } = await supabase.from('giving_accounts').select('*').eq('kind', kind).order('sort');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as BankAccount[];
+}

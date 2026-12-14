@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import BankAccountCard from '@/components/BankAccountCard';
 import { Body, Card, Empty, FeatureCard, Label, Screen } from '@/components/ui';
 import { BankAccount, loadAccounts } from '@/lib/payments';
@@ -9,7 +9,9 @@ import { colors, spacing } from '@/lib/theme';
 
 export default function Give() {
   const [accounts, setAccounts] = useState<BankAccount[] | null>(null);
-  useFocusEffect(useCallback(() => { loadAccounts('giving').then(setAccounts); }, []));
+  useFocusEffect(useCallback(() => {
+    loadAccounts('giving').then(setAccounts).catch((e) => { setAccounts([]); Alert.alert('Could not load accounts', e.message); });
+  }, []));
 
   return (
     <Screen>

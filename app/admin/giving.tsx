@@ -15,7 +15,10 @@ export default function AdminAccounts() {
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof blank) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const load = () => supabase.from('giving_accounts').select('*').order('kind').order('sort').then(({ data }) => setAccounts(data ?? []));
+  const load = () => supabase.from('giving_accounts').select('*').order('kind').order('sort').then(({ data, error }) => {
+    if (error) Alert.alert('Could not load accounts', error.message);
+    setAccounts(data ?? []);
+  });
   useEffect(() => { load(); }, []);
 
   const save = async () => {

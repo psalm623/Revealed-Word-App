@@ -34,7 +34,7 @@ export default function Store() {
     const [{ data: b }, { data: p }, accts] = await Promise.all([
       supabase.from('ebooks').select('*').eq('is_published', true).order('created_at', { ascending: false }),
       supabase.from('ebook_purchases').select('ebook_id, status, admin_note, created_at').order('created_at', { ascending: true }),
-      loadAccounts('books'),
+      loadAccounts('books').catch(() => [] as BankAccount[]),
     ]);
     setBooks(b ?? []);
     // Latest request per book wins.
