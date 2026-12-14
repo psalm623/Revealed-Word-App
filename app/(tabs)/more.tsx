@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Href, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { Href, useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Alert, Linking, Pressable, Text, View } from 'react-native';
 import { Button, Card, Field, H2, Label, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { unregisterPush } from '@/lib/notifications';
+import { loadSettings, Settings } from '@/lib/settings';
 import { supabase } from '@/lib/supabase';
 import { colors, spacing } from '@/lib/theme';
 
@@ -14,6 +15,8 @@ export default function More() {
   const [name, setName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [saving, setSaving] = useState(false);
+  const [church, setChurch] = useState<Settings>({});
+  useFocusEffect(useCallback(() => { loadSettings().then(setChurch); }, []));
 
   const save = async () => {
     setSaving(true);
@@ -55,7 +58,9 @@ export default function More() {
         <H2>Revealed Word of God Global Ministry</H2>
         <Text style={{ color: colors.muted }}>Nigeria</Text>
         <View style={{ marginTop: spacing.sm }}>
-          <Button title="Contact the Church" variant="outline" onPress={() => Linking.openURL('mailto:info@example.com')} />
+          {church.youtube_url && <Button title="▶  Our YouTube channel" variant="outline" onPress={() => Linking.openURL(church.youtube_url!)} />}
+          {church.contact_email && <Button title="✉  Email the church" variant="outline" onPress={() => Linking.openURL(`mailto:${church.contact_email}`)} />}
+          {church.contact_phone && <Button title="☎  Call the church" variant="outline" onPress={() => Linking.openURL(`tel:${church.contact_phone!.replace(/\s/g, '')}`)} />}
         </View>
       </Card>
 

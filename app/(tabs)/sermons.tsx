@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { FlatList, Pressable, Text, TextInput, View } from 'react-native';
+import { FlatList, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Body, Card, Empty, H2, Chip } from '@/components/ui';
+import { loadSettings } from '@/lib/settings';
 import { fmtDate, Sermon, supabase } from '@/lib/supabase';
 import { colors, radius, spacing } from '@/lib/theme';
 
@@ -14,11 +15,16 @@ export default function Sermons() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all');
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
+  const [youtube, setYoutube] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data } = await supabase.from('sermons').select('*').order('preached_on', { ascending: false });
+    const [{ data }, settings] = await Promise.all([
+      supabase.from('sermons').select('*').order('preached_on', { ascending: false }),
+      loadSettings(),
+    ]);
     setItems(data ?? []);
+    setYoutube(settings.youtube_url ?? null);
     setLoading(false);
   }, []);
 
@@ -51,9 +57,21 @@ export default function Sermons() {
               <Chip key={f} label={f} active={filter === f} onPress={() => setFilter(f)} />
             ))}
           </View>
+          {filter === 'video' && youtube && (
+            <Pressable onPress={() => Linking.openURL(youtube)} style={({ pressed }) => ({ marginTop: spacing.md, transform: [{ scale: pressed ? 0.98 : 1 }] })}>
+              <View style={{ backgroundColor: '#FF0000', borderRadius: radius.md, padding: spacing.lg, flexDirection: 'row', alignItems: 'center' }}>
+                <Ionicons name="logo-youtube" size={44} color={colors.white} />
+                <View style={{ flex: 1, marginLeft: spacing.md }}>
+                  <Text style={{ color: colors.white, fontSize: 18, fontWeight: '800' }}>Watch on YouTube</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.9)', marginTop: 2 }}>Services, sermons and live streams on our channel</Text>
+                </View>
+                <Ionicons name="open-outline" size={22} color={colors.white} />
+              </View>
+            </Pressable>
+          )}
         </View>
       }
-      ListEmptyComponent={loading ? null : <Empty text="No sermons found." />}
+      ListEmptyComponent={loading || (filter === 'video' && youtube) ? null : <Empty text="No sermons found." />}
       renderItem={({ item }) => (
         <Card onPress={() => router.push(`/sermon/${item.id}`)} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' }}>

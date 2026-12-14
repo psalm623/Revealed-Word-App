@@ -21,6 +21,7 @@ The mobile app for Revealed Word of God Global Ministry. It runs on iOS and Andr
 - **Bulk upload** devotionals or Sunday Scriptural Study outlines for 1, 3, 6 or 12 months: download a CSV template with the dates filled in, complete it in Excel or Google Sheets, upload it, check the preview (missing dates and errors are listed), then publish
 - Manage ebooks (PDF or EPUB, optional cover, price or free), and approve or reject proofs of transfer
 - Manage bank accounts for giving and for ebook payments
+- **Church Settings:** the YouTube channel link (shown under Sermons → Video) and the church's contact email and phone
 - Upload sermon audio or video files (sent straight from the file to storage), or paste a direct media link
 - Post announcements
 - Open or close check-in for a service, set a check-in code, see who attended, and export the list
@@ -37,7 +38,8 @@ The mobile app for Revealed Word of God Global Ministry. It runs on iOS and Andr
    npx expo start        # scan the QR code with Expo Go, or press i / a
    ```
 6. Run `supabase/giving_store.sql` in the SQL Editor. It adds giving, the ebook store and bulk upload.
-7. Sign up in the app, then make yourself an admin by running this in the SQL Editor:
+7. Run `supabase/settings.sql` (church settings: YouTube channel and contact details).
+8. Sign up in the app, then make yourself an admin by running this in the SQL Editor:
    ```sql
    update public.profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');

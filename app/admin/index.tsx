@@ -46,6 +46,7 @@ export default function AdminHome() {
       tiles: [
         { icon: 'people', title: 'Services & Attendance', sub: 'Check-in & lists', href: '/admin/services' },
         { icon: 'hand-left', title: 'Prayer Requests', sub: 'Pray & update', href: '/admin/prayers', badge: stats.openPrayers },
+        { icon: 'settings', title: 'Church Settings', sub: 'YouTube link & contacts', href: '/admin/settings' },
       ],
     },
   ];

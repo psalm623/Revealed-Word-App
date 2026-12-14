@@ -50,6 +50,7 @@ function Gate() {
       <Stack.Screen name="admin/bulk" options={{ title: 'Bulk Upload' }} />
       <Stack.Screen name="admin/giving" options={{ title: 'Bank Accounts' }} />
       <Stack.Screen name="admin/book-payments" options={{ title: 'Ebook Payments' }} />
+      <Stack.Screen name="admin/settings" options={{ title: 'Church Settings' }} />
       <Stack.Screen name="admin/ebooks" options={{ title: 'Ebook Store' }} />
       <Stack.Screen name="give" options={{ title: 'Give' }} />
       <Stack.Screen name="store" options={{ title: 'Ebook Store' }} />
