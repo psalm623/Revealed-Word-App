@@ -4,3 +4,4 @@ dist/
 .env
 ios/
 android/
+.DS_Store
