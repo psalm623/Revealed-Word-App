@@ -13,6 +13,22 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://qmmeamhqovoamxiqdtvd.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtbWVhbWhxb3ZvYW14aXFkdHZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTQwNDQsImV4cCI6MjExMjc3MDA0NH0.gLk3TljGZSGc6vWvsuLGH9dmCfokxiFIRjPHY0ItB_8"
       }
+    },
+    "production": {
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://qmmeamhqovoamxiqdtvd.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtbWVhbWhxb3ZvYW14aXFkdHZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxOTQwNDQsImV4cCI6MjExMjc3MDA0NH0.gLk3TljGZSGc6vWvsuLGH9dmCfokxiFIRjPHY0ItB_8"
+      },
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     }
+  },
+  "submit": {
+    "production": {}
   }
 }
