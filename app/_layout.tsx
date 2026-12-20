@@ -1,10 +1,13 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Loading } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { handleNotificationTaps, registerForPush } from '@/lib/notifications';
+import { refreshNew } from '@/lib/newBadges';
+import { applyReminders } from '@/lib/reminders';
 import { colors } from '@/lib/theme';
 
 function Gate() {
@@ -20,7 +23,17 @@ function Gate() {
   }, [session, loading, segments]);
 
   // Register this phone for push once signed in; open the right screen when a notification is tapped.
-  useEffect(() => { if (session) registerForPush(); }, [session?.user.id]);
+  // Then schedule the on-phone daily reminders (these work without Firebase).
+  useEffect(() => {
+    if (session) registerForPush().finally(() => applyReminders().catch(() => {}));
+  }, [session?.user.id]);
+  // Keep the "new" badges fresh whenever the app comes back to the foreground.
+  useEffect(() => {
+    if (!session) return;
+    refreshNew().catch(() => {});
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refreshNew().catch(() => {}); });
+    return () => sub.remove();
+  }, [session?.user.id]);
   useEffect(() => (session ? handleNotificationTaps(router) : undefined), [!!session]);
 
   if (loading) return <Loading />;

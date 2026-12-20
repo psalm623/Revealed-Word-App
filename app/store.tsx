@@ -7,6 +7,7 @@ import { Alert, FlatList, Image, Linking, Modal, Pressable, ScrollView, StyleShe
 import BankAccountCard from '@/components/BankAccountCard';
 import { Body, Button, Card, Chip, Empty, Label } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { markSeen } from '@/lib/newBadges';
 import { BankAccount, loadAccounts, naira } from '@/lib/payments';
 import { supabase } from '@/lib/supabase';
 import { uploadToBucket } from '@/lib/upload';
@@ -42,7 +43,7 @@ export default function Store() {
     setAccounts(accts);
     setLoading(false);
   }, []);
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); markSeen('ebooks'); }, [load]));
 
   const statusOf = (id: string) => requests.get(id)?.status;
 

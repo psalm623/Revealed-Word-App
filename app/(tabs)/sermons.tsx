@@ -3,6 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Body, Card, Empty, H2, Chip } from '@/components/ui';
+import { markSeen } from '@/lib/newBadges';
 import { loadSettings } from '@/lib/settings';
 import { fmtDate, Sermon, supabase } from '@/lib/supabase';
 import { colors, radius, spacing } from '@/lib/theme';
@@ -28,7 +29,7 @@ export default function Sermons() {
     setLoading(false);
   }, []);
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  useFocusEffect(useCallback(() => { load(); markSeen('sermons'); }, [load]));
 
   const shown = items.filter(
     (s) => (filter === 'all' || s.media_type === filter) &&

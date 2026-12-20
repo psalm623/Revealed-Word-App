@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Body, Card, H2, Label, Logo, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { refreshNew, useNewCounts } from '@/lib/newBadges';
 import { Announcement, Devotional, fmtDate, Sermon, supabase, today } from '@/lib/supabase';
 import { colors, gradients, radius, shadow, spacing } from '@/lib/theme';
 
@@ -14,9 +15,11 @@ export default function Home() {
   const [devo, setDevo] = useState<Devotional | null>(null);
   const [sermon, setSermon] = useState<Sermon | null>(null);
   const [news, setNews] = useState<Announcement[]>([]);
+  const fresh = useNewCounts();
 
   useFocusEffect(
     useCallback(() => {
+      refreshNew().catch(() => {});
       supabase.from('devotionals').select('*').eq('date', today()).maybeSingle().then(({ data }) => setDevo(data));
       supabase.from('sermons').select('*').order('preached_on', { ascending: false }).limit(1).maybeSingle().then(({ data }) => setSermon(data));
       supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(3).then(({ data }) => setNews(data ?? []));
@@ -42,11 +45,11 @@ export default function Home() {
 
       <View style={styles.quickRow}>
         <Quick icon="heart" label="Give" onPress={() => router.push('/give')} />
-        <Quick icon="library" label="Ebooks" onPress={() => router.push('/store')} />
+        <Quick icon="library" label="Ebooks" badge={fresh.ebooks} onPress={() => router.push('/store')} />
         <Quick icon="checkmark-done" label="Attendance" onPress={() => router.push('/attendance')} />
         <Quick icon="hand-left" label="Prayer" onPress={() => router.push('/prayer')} />
         <Quick icon="school" label="Sunday Study" onPress={() => router.push('/study')} />
-        <Quick icon="calendar" label="Events" onPress={() => router.push('/announcements')} />
+        <Quick icon="calendar" label="Events" badge={fresh.announcements} onPress={() => router.push('/announcements')} />
       </View>
 
       <Label>Today's Devotional</Label>
@@ -66,7 +69,10 @@ export default function Home() {
 
       {sermon && (
         <>
-          <Label>Latest Sermon</Label>
+          <View style={styles.labelRow}>
+            <Label>Latest Sermon</Label>
+            {fresh.sermons > 0 && <NewPill text={fresh.sermons > 1 ? `${fresh.sermons} NEW` : 'NEW'} />}
+          </View>
           <Card onPress={() => router.push(`/sermon/${sermon.id}`)} style={{ flexDirection: 'row', alignItems: 'center' }}>
             <LinearGradient colors={gradients.navy} style={styles.playIcon}>
               <Ionicons name={sermon.media_type === 'video' ? 'play' : 'headset'} size={24} color={colors.goldLight} />
@@ -80,7 +86,12 @@ export default function Home() {
         </>
       )}
 
-      {news.length > 0 && <Label>Announcements</Label>}
+      {news.length > 0 && (
+        <View style={styles.labelRow}>
+          <Label>Announcements</Label>
+          {fresh.announcements > 0 && <NewPill text={fresh.announcements > 1 ? `${fresh.announcements} NEW` : 'NEW'} />}
+        </View>
+      )}
       {news.map((n) => (
         <Card key={n.id} onPress={() => router.push('/announcements')} style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={styles.newsDot}><Ionicons name="megaphone" size={18} color={colors.goldDark} /></View>
@@ -94,12 +105,17 @@ export default function Home() {
   );
 }
 
-function Quick({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+function NewPill({ text }: { text: string }) {
+  return <View style={styles.pill}><Text style={styles.pillText}>{text}</Text></View>;
+}
+
+function Quick({ icon, label, badge, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; badge?: number; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.quick, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}>
       <LinearGradient colors={gradients.gold} style={styles.quickIcon}>
         <Ionicons name={icon} size={22} color={colors.navyDeep} />
       </LinearGradient>
+      {!!badge && <View style={styles.badge}><Text style={styles.badgeText}>{badge > 9 ? '9+' : badge}</Text></View>}
       <Text style={styles.quickText}>{label}</Text>
     </Pressable>
   );
@@ -121,5 +137,10 @@ const styles = StyleSheet.create({
   devoBody: { color: colors.navyDeep, marginTop: 8, lineHeight: 21, opacity: 0.85 },
   devoCta: { color: colors.navyDeep, fontWeight: '800', marginTop: 12 },
   playIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  pill: { backgroundColor: colors.gold, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, marginTop: spacing.md, marginBottom: spacing.sm },
+  pillText: { color: colors.navyDeep, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  badge: { position: 'absolute', top: 8, right: '24%', minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: '#D64545', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white },
+  badgeText: { color: colors.white, fontSize: 11, fontWeight: '800' },
   newsDot: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FBF1D3', alignItems: 'center', justifyContent: 'center' },
 });

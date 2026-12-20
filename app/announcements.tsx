@@ -2,12 +2,14 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text } from 'react-native';
 import { Body, Card, Empty, H2, Screen } from '@/components/ui';
+import { markSeen } from '@/lib/newBadges';
 import { Announcement, supabase } from '@/lib/supabase';
 import { colors } from '@/lib/theme';
 
 export default function Announcements() {
   const [items, setItems] = useState<Announcement[]>([]);
   useFocusEffect(useCallback(() => {
+    markSeen('announcements');
     supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(50).then(({ data }) => setItems(data ?? []));
   }, []));
 
