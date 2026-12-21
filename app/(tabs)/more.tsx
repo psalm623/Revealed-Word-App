@@ -38,6 +38,37 @@ export default function More() {
     Alert.alert('Saved', 'Your profile has been updated.');
   };
 
+  const [deleting, setDeleting] = useState(false);
+  const deleteAccount = () =>
+    Alert.alert(
+      'Delete your account?',
+      'This permanently deletes your profile, attendance, prayer requests and ebook library. It cannot be undone.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete permanently',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleting(true);
+            try {
+              const uid = session!.user.id;
+              const { data: files } = await supabase.storage.from('payment-proofs').list(uid, { limit: 1000 });
+              if (files?.length) await supabase.storage.from('payment-proofs').remove(files.map((f) => `${uid}/${f.name}`));
+              await unregisterPush();
+              const { error } = await supabase.rpc('delete_my_account');
+              if (error) throw error;
+              await supabase.auth.signOut();
+              Alert.alert('Account deleted', 'Your account and personal data have been removed. God bless you.');
+            } catch (e: any) {
+              Alert.alert('Could not delete account', e.message ?? 'Please try again.');
+            } finally {
+              setDeleting(false);
+            }
+          },
+        },
+      ],
+    );
+
   const Row = ({ icon, label, href, badge }: { icon: keyof typeof Ionicons.glyphMap; label: string; href: Href; badge?: number }) => (
     <Pressable onPress={() => router.push(href)} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14 }}>
       <Ionicons name={icon} size={22} color={colors.gold} />
@@ -108,6 +139,9 @@ export default function More() {
       </Card>
 
       <Button title="Sign Out" variant="danger" onPress={async () => { await unregisterPush(); await supabase.auth.signOut(); }} />
+      <Pressable onPress={deleteAccount} disabled={deleting} style={{ alignItems: 'center', paddingVertical: spacing.md }}>
+        <Text style={{ color: colors.danger, fontWeight: '600' }}>{deleting ? 'Deleting account…' : 'Delete my account'}</Text>
+      </Pressable>
     </Screen>
   );
 }

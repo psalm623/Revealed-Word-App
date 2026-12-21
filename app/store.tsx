@@ -3,7 +3,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Platform, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import BankAccountCard from '@/components/BankAccountCard';
 import { Body, Button, Card, Chip, Empty, Label } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -18,6 +18,10 @@ export type Ebook = {
   price_kobo: number; cover_url: string | null; file_path: string;
 };
 type Request = { ebook_id: string; status: 'pending' | 'approved' | 'rejected'; admin_note: string | null; created_at: string };
+
+// Apple requires In-App Purchase for digital goods, so on iPhone/iPad paid books are not offered:
+// only free books and books the member already owns (or is awaiting) are shown.
+const PAID_BOOKS_ALLOWED = Platform.OS !== 'ios';
 
 export default function Store() {
   const { session } = useAuth();
@@ -83,13 +87,16 @@ export default function Store() {
   };
 
   const owned = books.filter((b) => statusOf(b.id) === 'approved').length;
-  const shown = tab === 'mine' ? books.filter((b) => statusOf(b.id) === 'approved' || statusOf(b.id) === 'pending') : books;
+  const mine = (b: Ebook) => statusOf(b.id) === 'approved' || statusOf(b.id) === 'pending';
+  const available = PAID_BOOKS_ALLOWED ? books : books.filter((b) => b.price_kobo === 0 || mine(b));
+  const shown = tab === 'mine' ? available.filter(mine) : available;
+  const priceText = (b: Ebook) => (b.price_kobo === 0 ? 'FREE' : PAID_BOOKS_ALLOWED ? naira(b.price_kobo) : '');
 
   const badge = (b: Ebook) => {
     const st = statusOf(b.id);
     if (st === 'approved') return { text: '✓ Owned', color: colors.success };
     if (st === 'pending') return { text: '⏳ Awaiting approval', color: colors.goldDark };
-    return { text: b.price_kobo === 0 ? 'FREE' : naira(b.price_kobo), color: colors.goldDark };
+    return { text: priceText(b), color: colors.goldDark };
   };
 
   return (
@@ -129,7 +136,7 @@ export default function Store() {
               <View style={{ width: 170 }}><Cover book={open} /></View>
               <Text style={[styles.title, { fontSize: 22, textAlign: 'center', marginTop: spacing.md }]}>{open.title}</Text>
               {open.author && <Text style={[styles.author, { fontSize: 15 }]}>by {open.author}</Text>}
-              <Text style={[styles.price, { fontSize: 22, marginTop: spacing.sm }]}>{open.price_kobo === 0 ? 'FREE' : naira(open.price_kobo)}</Text>
+              <Text style={[styles.price, { fontSize: 22, marginTop: spacing.sm }]}>{priceText(open)}</Text>
             </View>
             {open.description && <View style={{ marginTop: spacing.md }}><Body>{open.description}</Body></View>}
 
@@ -143,7 +150,7 @@ export default function Store() {
                 </Card>
               ) : open.price_kobo === 0 ? (
                 <Button title="Get it free" onPress={() => submit(open)} loading={busy} />
-              ) : (
+              ) : !PAID_BOOKS_ALLOWED ? null : (
                 <>
                   {statusOf(open.id) === 'rejected' && (
                     <Card style={{ borderColor: colors.danger }}>
