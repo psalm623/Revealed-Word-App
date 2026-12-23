@@ -3,7 +3,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, Platform, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Image, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import BankAccountCard from '@/components/BankAccountCard';
 import { Body, Button, Card, Chip, Empty, Label } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -21,7 +21,9 @@ type Request = { ebook_id: string; status: 'pending' | 'approved' | 'rejected'; 
 
 // Apple requires In-App Purchase for digital goods, so on iPhone/iPad paid books are not offered:
 // only free books and books the member already owns (or is awaiting) are shown.
-const PAID_BOOKS_ALLOWED = Platform.OS !== 'ios';
+// Store policies (Apple 3.1.1, Google Play Payments) require in-app billing for ebooks.
+// Hidden on all platforms until IAP / Play Billing lands in v1.1.
+const PAID_BOOKS_ALLOWED = false;
 
 export default function Store() {
   const { session } = useAuth();
